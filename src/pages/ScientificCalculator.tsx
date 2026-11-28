@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Delete, Copy, Share2, Check, Wrench, ChevronDown, ChevronUp } from 'lucide-react';
 import CalcButton from '../components/CalcButton';
 import { evaluateExpression, formatNumber, safePreview, autoCloseParens, type AngleMode } from '../lib/mathEngine';
@@ -7,11 +7,15 @@ import { saveDraft, loadDraft, clearDraft, applyThousandsSeparator } from '../li
 import { useSettings } from '../contexts/SettingsContext';
 import AdvancedTools from '../components/scientific/AdvancedTools';
 
+// The 2D math editor (MathLive) is only downloaded when it is first needed.
+const BookScientific = lazy(() => import('../components/scientific/BookScientific'));
+
 function prettify(expr: string): string {
   return expr.replace(/\*/g, '×').replace(/\//g, '÷');
 }
 
-export default function ScientificCalculator() {
+/** The original linear (keypad) scientific calculator, unchanged. */
+function LinearScientific() {
   const { settings } = useSettings();
   const [expr, setExpr] = useState<string>(() => loadDraft('scientific'));
   const [justEvaluated, setJustEvaluated] = useState(false);
@@ -210,6 +214,68 @@ export default function ScientificCalculator() {
         <CalcButton variant="op" onClick={() => handleOperator('+')}>+</CalcButton>
         <CalcButton variant="equals" onClick={handleEquals} className="col-span-2">=</CalcButton>
       </div>
+    </div>
+  );
+}
+
+type InputMode = 'book' | 'linear';
+
+/** Scientific calculator: book-style 2D editor (primary) or the classic linear keypad. */
+export default function ScientificCalculator() {
+  const [mode, setMode] = useState<InputMode>(() => (localStorage.getItem('calc_sci_mode') === 'linear' ? 'linear' : 'book'));
+  const [notice, setNotice] = useState('');
+
+  // Carry the current expression over when the input method changes, so nothing is lost.
+  const switchMode = async (next: InputMode) => {
+    if (next === mode) return;
+    setNotice('');
+    try {
+      const eng = await import('../lib/mathAst');
+      if (next === 'linear') {
+        const latex = loadDraft('scientific_book');
+        if (!latex) clearDraft('scientific');
+        else {
+          const lin = eng.latexToLinear(latex);
+          if (lin !== null) saveDraft('scientific', lin);
+          else setNotice('This 2D notation has no linear form, so the linear keypad kept its own previous expression.');
+        }
+      } else {
+        const lin = loadDraft('scientific');
+        if (!lin) clearDraft('scientific_book');
+        else {
+          const latex = eng.linearToLatex(lin);
+          if (latex !== null) saveDraft('scientific_book', latex);
+          else setNotice('The linear expression could not be converted, so the 2D editor kept its own previous expression.');
+        }
+      }
+    } catch { /* keep each mode\'s own draft */ }
+    try { localStorage.setItem('calc_sci_mode', next); } catch { /* ignore */ }
+    setMode(next);
+  };
+  useEffect(() => {
+    const onStorage = () => setMode(localStorage.getItem('calc_sci_mode') === 'linear' ? 'linear' : 'book');
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
+
+  const seg = (active: boolean) =>
+    `px-3.5 py-1.5 rounded-lg text-xs font-semibold transition-colors ${active ? 'bg-white dark:bg-slate-700 text-violet-700 dark:text-violet-300 shadow' : 'text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200'}`;
+
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex p-1 rounded-xl bg-slate-100 dark:bg-slate-800" role="tablist" aria-label="Input method">
+          <button role="tab" aria-selected={mode === 'book'} onClick={() => switchMode('book')} className={seg(mode === 'book')}>Book (2D)</button>
+          <button role="tab" aria-selected={mode === 'linear'} onClick={() => switchMode('linear')} className={seg(mode === 'linear')}>Linear</button>
+        </div>
+        <span className="text-[11px] text-slate-400 text-right">{mode === 'book' ? 'Fractions, roots, powers like a textbook' : 'Classic keypad input'}</span>
+      </div>
+      {notice && <p className="text-xs text-amber-600 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 rounded-xl px-3 py-2">{notice}</p>}
+      {mode === 'book' ? (
+        <Suspense fallback={<div className="rounded-3xl bg-white dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/50 p-8 text-center text-sm text-slate-400">Loading math editor…</div>}>
+          <BookScientific />
+        </Suspense>
+      ) : <LinearScientific />}
     </div>
   );
 }

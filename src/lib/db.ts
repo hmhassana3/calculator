@@ -6,6 +6,8 @@ export interface HistoryEntry {
   answer: string;
   category: string;
   timestamp: number; // ms epoch
+  /** LaTeX of the 2D (book-style) expression, so it can be reopened exactly */
+  latex?: string;
 }
 
 export interface TrashEntry extends HistoryEntry {

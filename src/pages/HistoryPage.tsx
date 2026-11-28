@@ -76,7 +76,11 @@ export default function HistoryPage() {
   const reuse = (entry: HistoryEntry) => {
     const expr = entry.expression.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
     if (entry.category === 'Standard') { saveDraft('standard', expr); navigate('/'); }
-    else if (entry.category === 'Scientific') { saveDraft('scientific', expr); navigate('/scientific'); }
+    else if (entry.category === 'Scientific') {
+      if (entry.latex) { saveDraft('scientific_book', entry.latex); try { localStorage.setItem('calc_sci_mode', 'book'); } catch { /* ignore */ } }
+      else { saveDraft('scientific', expr); try { localStorage.setItem('calc_sci_mode', 'linear'); } catch { /* ignore */ } }
+      navigate('/scientific');
+    }
   };
 
   const copyEntry = async (entry: HistoryEntry) => {
