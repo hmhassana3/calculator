@@ -34,3 +34,36 @@ body {
 .animate-fade-in { animation: fade-in 0.18s ease-out; }
 
 button { touch-action: manipulation; }
+
+
+/* ---------- 2D math editor (MathLive) ---------- */
+math-field.ml-field {
+  display: block;
+  width: 100%;
+  min-height: 92px;
+  font-size: clamp(1.55rem, 6.2vw, 2.1rem);
+  padding: 10px 6px;
+  border: none;
+  border-radius: 14px;
+  outline: none;
+  box-shadow: none;
+  background: transparent;
+  color: #0f172a; /* dark text on the light theme */
+  overflow-x: auto;
+  touch-action: manipulation;
+  --caret-color: #7c3aed;
+  --selection-background-color: rgba(124, 58, 237, 0.28);
+  --selection-color: inherit;
+  --contains-highlight-background-color: transparent;
+  --ml-slot: #94a3b8;
+}
+.dark math-field.ml-field {
+  color: #f8fafc; /* white text on the dark theme */
+  --caret-color: #c4b5fd;
+  --selection-background-color: rgba(167, 139, 250, 0.38);
+  --ml-slot: #64748b;
+}
+math-field.ml-field-full { min-height: 100%; font-size: clamp(1.7rem, 5vw, 2.6rem); }
+math-field.ml-field:focus-within { background: rgba(124, 58, 237, 0.05); }
+math-field.ml-field::part(virtual-keyboard-toggle),
+math-field.ml-field::part(menu-toggle) { display: none; }
