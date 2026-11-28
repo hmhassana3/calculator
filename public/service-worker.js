@@ -1,9 +1,16 @@
-const CACHE_NAME = 'calc-plus-v1';
+// The build step (vite.config.ts, precachePlugin) fills in these two markers with the
+// content hash of the build and the list of every built file, so the whole app is
+// available offline right after install.
+const CACHE_NAME = 'calc-plus-' + /*BUILD*/'dev'/*END*/;
 const CORE_ASSETS = ['./', './manifest.json', './icon-192.png', './icon-512.png', './favicon.svg'];
+const PRECACHE = /*PRECACHE*/[]/*END*/;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS).catch(() => {}))
+    caches.open(CACHE_NAME).then((cache) =>
+      // add one by one so a single failed file cannot abort the whole precache
+      Promise.all([...new Set([...CORE_ASSETS, ...PRECACHE])].map((u) => cache.add(u).catch(() => {})))
+    )
   );
   self.skipWaiting();
 });

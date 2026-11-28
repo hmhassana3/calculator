@@ -3,6 +3,7 @@ import { Sun, Moon, Monitor, Download, Upload, Trash2, Info, ShieldCheck, Vibrat
 import { useSettings } from '../contexts/SettingsContext';
 import { getAllHistory, getAllTrash, addHistoryEntry, clearAllHistoryToTrash } from '../lib/db';
 import ConfirmDialog from '../components/ConfirmDialog';
+import InstallButton from '../components/InstallButton';
 import type { ThemeMode } from '../lib/settings';
 
 const SectionCard = ({ title, children }: { title: string; children: React.ReactNode }) => (
@@ -21,8 +22,8 @@ const Row = ({ label, children }: { label: string; children: React.ReactNode }) 
 
 function Toggle({ checked, onChange }: { checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <button onClick={() => onChange(!checked)} className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${checked ? 'bg-violet-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
-      <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform ${checked ? 'translate-x-5' : 'translate-x-0.5'}`} />
+    <button type="button" role="switch" aria-checked={checked} onClick={() => onChange(!checked)} className={`w-11 h-6 rounded-full transition-colors relative shrink-0 ${checked ? 'bg-violet-600' : 'bg-slate-300 dark:bg-slate-700'}`}>
+      <span className={`absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 ${checked ? 'translate-x-5' : 'translate-x-0'}`} />
     </button>
   );
 }
@@ -135,6 +136,12 @@ export default function SettingsPage() {
             <Trash2 size={15} /> Clear All History
           </button>
         </div>
+      </SectionCard>
+
+      <SectionCard title="Install App">
+        <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-3">Add Calc+ to your home screen. It opens like a normal app and works offline.</p>
+        <InstallButton variant="wide" />
+        <p className="text-xs text-slate-400 mt-2 hidden [@media(display-mode:standalone)]:block">Calc+ is already installed on this device.</p>
       </SectionCard>
 
       <SectionCard title="Privacy & About">

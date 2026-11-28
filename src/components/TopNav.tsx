@@ -1,5 +1,6 @@
 import { Calculator, Clock, Settings as SettingsIcon, Grid3x3 } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
+import InstallButton from './InstallButton';
 
 interface Props {
   onOpenModes: () => void;
@@ -29,6 +30,7 @@ export default function TopNav({ onOpenModes }: Props) {
             <Grid3x3 size={19} />
             <span>Modes</span>
           </button>
+          <InstallButton />
           <Link to="/history" className={navBtn(location.pathname === '/history')}>
             <Clock size={19} />
             <span>History</span>
